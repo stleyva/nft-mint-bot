@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mint Console</title>
+<meta name="description" content="Point this at any NFT drop and mint — no coding needed." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="console-header">
+    <div>
+      <h1 class="title">MINT CONSOLE</h1>
+      <p class="subtitle">connect a wallet · point at a drop · mint</p>
+    </div>
+    <div class="wallet-panel" id="walletPanel">
+      <button id="connectWalletBtn" class="btn-secondary">Connect wallet</button>
+      <div class="wallet-info hidden" id="walletInfo">
+        <span class="wallet-addr" id="walletAddr"></span>
+        <span class="wallet-chain" id="walletChain"></span>
+        <span class="wallet-balance" id="walletBalance"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel intro-panel">
+      <h2 class="panel-title">How this works</h2>
+      <ol class="how-it-works">
+        <li>Connect the wallet you want to mint from.</li>
+        <li>Paste in the project's contract address and tell us what kind of mint button it has (or let us check automatically).</li>
+        <li>Review exactly what you're about to send, then mint.</li>
+      </ol>
+    </section>
+
+    <section class="panel presets-panel">
+      <h2 class="panel-title">Saved drops</h2>
+      <div class="presets-row">
+        <select id="presetSelect">
+          <option value="">— new drop —</option>
+        </select>
+        <button id="loadPresetBtn" class="btn-secondary">Load</button>
+        <button id="deletePresetBtn" class="btn-secondary danger">Delete</button>
+      </div>
+    </section>
+
+    <section class="panel config-panel">
+      <h2 class="panel-title">1 · Set up the drop</h2>
+
+      <label class="field">
+        <span class="field-label">Label (just for you)</span>
+        <input type="text" id="labelInput" placeholder="e.g. Mutant Frens public mint" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Contract address</span>
+        <input type="text" id="contractInput" placeholder="0x…" class="mono" />
+      </label>
+      <p class="field-help">Find this on the project's official site, or on the OpenSea collection page under "Details".</p>
+
+      <label class="field">
+        <span class="field-label">What kind of mint button does this project use?</span>
+        <select id="mintPatternSelect"></select>
+      </label>
+      <div class="detect-row">
+        <button id="detectBtn" class="btn-secondary">Check the contract for me</button>
+        <span id="detectStatus" class="detect-status"></span>
+      </div>
+
+      <label class="field custom-abi-field hidden" id="customAbiField">
+        <span class="field-label">Paste the exact function text (a developer can give you this)</span>
+        <textarea id="customAbiInput" class="mono" rows="2" placeholder="function mint(uint256 quantity) external payable"></textarea>
+      </label>
+
+      <div id="extraArgsContainer" class="args-container"></div>
+    </section>
+
+    <section class="panel price-panel">
+      <h2 class="panel-title">2 · How many, and how much</h2>
+
+      <div class="field-row">
+        <label class="field hidden" id="quantityField">
+          <span class="field-label">How many to mint</span>
+          <input type="number" id="quantityInput" class="mono" min="1" value="1" />
+        </label>
+        <label class="field hidden" id="recipientField">
+          <span class="field-label">Mint to address</span>
+          <input type="text" id="recipientInput" class="mono" placeholder="0x…" />
+        </label>
+        <label class="field">
+          <span class="field-label" id="priceFieldLabel">Price per NFT (ETH)</span>
+          <input type="text" id="priceInput" class="mono" placeholder="0.00" />
+        </label>
+      </div>
+
+      <p class="total-line" id="totalLine">Total to send: —</p>
+
+      <details class="advanced">
+        <summary>More options</summary>
+        <label class="field">
+          <span class="field-label">Send multiple times in a row</span>
+          <input type="number" id="repeatInput" class="mono" min="1" value="1" />
+        </label>
+        <p class="field-help">Only useful if the project limits how many you can mint per transaction. Leave at 1 otherwise.</p>
+
+        <p class="field-help" style="margin-top:14px;">Speed it up (optional, leave blank to let your wallet decide):</p>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Extra tip (gwei)</span>
+            <input type="text" id="priorityFeeInput" class="mono" placeholder="auto" />
+          </label>
+          <label class="field">
+            <span class="field-label">Max total gas price (gwei)</span>
+            <input type="text" id="maxFeeInput" class="mono" placeholder="auto" />
+          </label>
+          <label class="field">
+            <span class="field-label">Gas limit override</span>
+            <input type="text" id="gasLimitInput" class="mono" placeholder="auto" />
+          </label>
+        </div>
+      </details>
+
+      <div class="config-actions">
+        <button id="savePresetBtn" class="btn-secondary">Save this drop</button>
+      </div>
+    </section>
+
+    <section class="panel arm-panel">
+      <h2 class="panel-title">3 · Review &amp; mint</h2>
+      <p class="review-text" id="reviewText">Fill in the contract address above to see what you're about to send.</p>
+      <p class="arm-help">Double-check the contract address against the project's own site or Etherscan before minting — this tool has no way to know if a contract is the real one.</p>
+      <div class="arm-row">
+        <label class="switch">
+          <input type="checkbox" id="armToggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-label" id="armLabel">Not ready</span>
+        </label>
+        <button id="fireBtn" class="btn-fire" disabled>Mint now</button>
+      </div>
+      <p class="status-line" id="statusLine"></p>
+    </section>
+
+    <section class="panel log-panel">
+      <h2 class="panel-title">Transaction log</h2>
+      <div id="logList" class="log-list">
+        <p class="log-empty">No transactions yet this session.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="console-footer">
+    <span>Uses your connected wallet's signer directly — no private keys ever touch this page.</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
